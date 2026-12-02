@@ -1,5 +1,7 @@
 # Sunshine Unison
 
+Current version: 1.1.0.
+
 One set of settings for many desktops. Theme, cursor, fonts, accent colour, gaps, animations, keyboard and file-manager behaviour are
 set once and written in each program's own format.
 
@@ -64,3 +66,9 @@ output goes through the existing ranked stacks instead of a second configuration
 * Plasma and XFCE pick up some changes only at the next login.
 
 Tests: `tests/run.sh` (throw-away configuration and fake desktop tools; the window tests drive real mouse events offscreen).
+
+## Licence
+
+Code: GPL-3.0-or-later, see [LICENSE](LICENSE).
+
+Images: [SunshineOS Image License](https://github.com/tak0dan/sunshine-plasma-theme/blob/main/usr/share/licenses/sunshine-plasma-theme/WALLPAPERS-LICENSE).
