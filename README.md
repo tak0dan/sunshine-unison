@@ -48,6 +48,16 @@ without a shell). Values are checked by type before they reach any file. Adapter
 
 Hyprland settings go to `~/.config/hypr/unison.lua` (or `unison.conf`), loaded after your own configuration by one added line.
 
+## One design, derived
+
+`sunshine-unison design #f5a97f [--base 16] [--light] [--stack NAME] [--write-palette DIR] [--report]` derives the visual settings from a seed
+colour and a base size with the design-math formulas (`unison/tokens.py`, `unison/designmath.py`, vendored): accent fill fitted to contrast,
+gaps from the spacing scale, corner radius from the radius scale, border from the pixel grid, font size from the base. Nothing is hand-picked.
+With `--stack` the values go into that stack, so every program in it receives them in its own format. `--write-palette` also writes GTK
+`@define-color` roles (`sunshine-colors.css`) and `design.json`; the window's own colours, radius and motion times are derived from that
+seed too. Like Dank Material Shell, one source (there a wallpaper through matugen) feeds many programs; here the source is a seed and the
+output goes through the existing ranked stacks instead of a second configuration.
+
 ## Limits
 
 * Undo cannot restore a value that a command-based setting had no readable earlier value for (the Plasma wallpaper).

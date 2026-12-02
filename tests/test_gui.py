@@ -108,3 +108,22 @@ class Window(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipIf(gui is None, "PyQt6 is not installed")
+class Themed(unittest.TestCase):
+    def test_theme_follows_design_json(self):
+        import json
+        from unison import design, tokens
+        os.makedirs(f"{WORK}/config/sunshine-unison", exist_ok=True)
+        design.write_palette("#3a7bd5", 20, False, f"{WORK}/config/sunshine-unison")
+        tmp = gui.themed_qml_dir(Engine())
+        text = open(os.path.join(tmp.name, "Theme.qml")).read()
+        t = tokens.make("#3a7bd5", 20)
+        self.assertIn(f'accent: "{t["color"]["light"]["accent"]}"', text)
+        self.assertIn(f"radius: {t['radius'][0]}", text)
+        self.assertNotIn("#f5a97f", text)
+        os.remove(f"{WORK}/config/sunshine-unison/design.json")
+        tmp2 = gui.themed_qml_dir(Engine())
+        text = open(os.path.join(tmp2.name, "Theme.qml")).read()
+        self.assertIn(f'accent: "{tokens.make("#f5a97f", 16)["color"]["dark"]["accent"]}"', text)

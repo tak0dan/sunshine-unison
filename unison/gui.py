@@ -230,6 +230,31 @@ class Bridge(QObject):
         self.background(work)
 
 
+def themed_qml_dir(engine):
+    """A copy of the qml folder whose Theme.qml is derived from the design seed (design.json under the config folder, else the accent colour
+    of the catalogue); the shipped Theme.qml is the fallback if anything is wrong with the seed."""
+    import json, shutil, tempfile
+    from . import design
+    src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "qml")
+    tmp = tempfile.TemporaryDirectory(prefix="unison-qml-")
+    shutil.copytree(src, tmp.name, dirs_exist_ok=True)
+    seed, base, dark = engine.catalogue.settings["appearance.accent_color"].get("default", "#f5a97f"), 16, True
+    try:
+        cfg = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "sunshine-unison", "design.json")
+        with open(cfg, encoding="utf-8") as f:
+            d = json.load(f)
+        seed, base, dark = d["seed"], d["base"], d["dark"]
+    except (OSError, ValueError, KeyError):
+        pass
+    try:
+        text = design.theme_qml(seed, base, dark)
+    except ValueError:
+        return tmp
+    with open(os.path.join(tmp.name, "Theme.qml"), "w", encoding="utf-8") as f:
+        f.write(text)
+    return tmp
+
+
 def build(engine=None):
     """The application, QML engine and window; used by main() and by the tests."""
     app = QGuiApplication.instance() or QGuiApplication(sys.argv[:1])
@@ -242,10 +267,11 @@ def build(engine=None):
     backdrop = Backdrop(engine)
     qml.addImageProvider("backdrop", backdrop)
     qml.rootContext().setContextProperty("unison", bridge)
-    qml.load(QUrl.fromLocalFile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "qml", "Main.qml")))
+    qml_dir = themed_qml_dir(engine)
+    qml.load(QUrl.fromLocalFile(os.path.join(qml_dir.name, "Main.qml")))
     if not qml.rootObjects():
         raise SystemExit("the window could not be built")
-    qml._keep = (bridge, backdrop)
+    qml._keep = (bridge, backdrop, qml_dir)
     return app, qml, qml.rootObjects()[0], bridge
 
 

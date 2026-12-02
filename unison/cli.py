@@ -63,6 +63,13 @@ def parser():
     pl.add_argument("--all", action="store_true", help="also list settings a program does not have")
     a = sub.add_parser("apply", help="apply the settings")
     a.add_argument("-y", "--yes", action="store_true")
+    dg = sub.add_parser("design", help="derive colours and sizes from a seed colour with the design-math formulas")
+    dg.add_argument("seed", help="#rrggbb")
+    dg.add_argument("--base", type=int, default=16, help="base size in px (8..32, default 16)")
+    dg.add_argument("--light", action="store_true", help="light scheme (default dark)")
+    dg.add_argument("--stack", help="write the derived values into this stack")
+    dg.add_argument("--write-palette", metavar="DIR", help="write sunshine-colors.css (GTK @define-color) and design.json into DIR")
+    dg.add_argument("--report", action="store_true", help="print the contrast ratios")
     sub.add_parser("undo", help="take back the latest apply")
     sub.add_parser("history")
     sub.add_parser("gui", help="open the window")
@@ -125,6 +132,24 @@ def main(argv=None):
             for key, value in taken.items():
                 print(f"  {key:<28} {show_value(value)}")
             print(f"{len(taken)} setting(s) copied into '{args.stack}'")
+        elif args.command == "design":
+            from . import design
+            try:
+                values = design.derive(args.seed, args.base, not args.light)
+            except ValueError as err:
+                raise UnisonError(str(err))
+            for key, value in values.items():
+                if args.stack:
+                    e.set(args.stack, key, value)
+                print(f"  {key:<28} {show_value(value)}")
+            if args.report:
+                for pair, ratio in design.contrast_report(args.seed, args.base, not args.light):
+                    print(f"  contrast {pair:<22} {ratio}  (needs {design.TARGETS[pair]})")
+            if args.write_palette:
+                for path in design.write_palette(args.seed, args.base, not args.light, args.write_palette):
+                    print(f"  wrote {path}")
+            if args.stack:
+                print(f"saved into '{args.stack}'; see the effect with: sunshine-unison plan")
         elif args.command == "plan":
             changes, skipped = e.plan()
             if args.json:
